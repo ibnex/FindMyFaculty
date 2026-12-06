@@ -8,6 +8,7 @@ import {
   getNearbyFaculty,
 } from "@/lib/faculty-service";
 import { formatOrdinalFloor } from "@/lib/format";
+import { SITE_URL } from "@/lib/site";
 import { FacultyAvatar } from "@/components/faculty/FacultyAvatar";
 import { CabinLocationBox } from "@/components/faculty/CabinLocationBox";
 import { ProfileAccordion } from "@/components/faculty/ProfileAccordion";
@@ -41,9 +42,13 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: {
+      canonical: `/faculty/${faculty.slug}`,
+    },
     openGraph: {
       title: `${title} | FindMyFaculty`,
       description,
+      url: `${SITE_URL}/faculty/${faculty.slug}`,
       type: "profile",
       images: [{ url: faculty.photoUrl, alt: faculty.name }],
     },

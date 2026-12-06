@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -18,13 +19,19 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://findmyfaculty.in"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "FindMyFaculty — Find Any Faculty Cabin in Seconds",
     template: "%s | FindMyFaculty",
   },
   description:
     "Locate Alliance University faculty cabins, floors, and tables instantly. Search by name, department, or cabin number — no login required.",
+  alternates: {
+    canonical: "/",
+  },
+  verification: {
+    google: "OE0dzzsMcZVC6-IGerz7_FkfDjShSh38PWAqocDJpMI",
+  },
   keywords: [
     "FindMyFaculty",
     "Alliance University faculty cabin",
@@ -36,6 +43,7 @@ export const metadata: Metadata = {
     title: "FindMyFaculty — Find Any Faculty Cabin in Seconds",
     description:
       "Instant faculty cabin directory for students. Search by name, department, or cabin number.",
+    url: SITE_URL,
     type: "website",
     siteName: "FindMyFaculty",
   },
