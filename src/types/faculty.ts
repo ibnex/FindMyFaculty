@@ -14,6 +14,7 @@ export interface Faculty {
   school: string;
   email: string;
   photoUrl: string;
+  fullPhotoUrl?: string;
   floor: number | null;
   cabin: string;
   table: string;

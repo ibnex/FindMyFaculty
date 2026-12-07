@@ -17,6 +17,14 @@ import { FacultyCardsSkeleton } from "@/components/skeletons/DirectorySkeleton";
 
 const PAGE_SIZE = 20;
 
+const SEARCH_PLACEHOLDERS = [
+  "Who are you looking for today?",
+  "Deadline in 5 mins? Type their name fast…",
+  "Forgot the spelling? Even a rough guess works…",
+  "Search by faculty name, department, or cabin…",
+  "Type 3 letters — we’ll point you to their door…",
+];
+
 interface FacultyDirectoryProps {
   faculty: FacultySummary[];
 }
@@ -27,6 +35,7 @@ export function FacultyDirectory({ faculty }: FacultyDirectoryProps) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [placeholderIdx, setPlaceholderIdx] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
@@ -47,7 +56,6 @@ export function FacultyDirectory({ faculty }: FacultyDirectoryProps) {
     if (!isFuzzyFallback || !fuzzy[0]) return null;
     const plain = stripHonorific(fuzzy[0].name);
     const words = plain.split(/\s+/);
-    // If query is single-word, suggest the first name; otherwise full name without Dr./Prof.
     return deferredQuery.trim().includes(" ") ? plain : words[0] ?? plain;
   }, [isFuzzyFallback, fuzzy, deferredQuery]);
 
@@ -58,15 +66,14 @@ export function FacultyDirectory({ faculty }: FacultyDirectoryProps) {
 
   const hasMore = visibleCount < activeList.length;
 
-  // Reset pagination & cancel any pending load-more timer when query changes
+  // Rotate creative placeholder smoothly while search bar is empty
   useEffect(() => {
-    if (loadTimerRef.current) {
-      clearTimeout(loadTimerRef.current);
-      loadTimerRef.current = null;
-    }
-    setVisibleCount(PAGE_SIZE);
-    setIsLoadingMore(false);
-  }, [deferredQuery]);
+    if (query.length > 0) return;
+    const id = setInterval(() => {
+      setPlaceholderIdx((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length);
+    }, 2800);
+    return () => clearInterval(id);
+  }, [query]);
 
   // Subtle shadow when sticky search bar pins to top
   useEffect(() => {
@@ -94,7 +101,14 @@ export function FacultyDirectory({ faculty }: FacultyDirectoryProps) {
   }, []);
 
   const handleQueryChange = (value: string) => {
+    if (loadTimerRef.current) {
+      clearTimeout(loadTimerRef.current);
+      loadTimerRef.current = null;
+    }
     setQuery(value);
+    setVisibleCount(PAGE_SIZE);
+    setIsLoadingMore(false);
+
     if (typeof window !== "undefined" && resultsTopRef.current) {
       const top =
         resultsTopRef.current.getBoundingClientRect().top + window.scrollY - 82;
@@ -178,7 +192,7 @@ export function FacultyDirectory({ faculty }: FacultyDirectoryProps) {
                 onChange={(e) => handleQueryChange(e.target.value)}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Type a faculty name… e.g. ib, ibneahd, 214"
+                placeholder={SEARCH_PLACEHOLDERS[placeholderIdx]}
                 aria-label="Search faculty by name, department, or cabin"
                 className="min-w-0 flex-1 bg-transparent text-sm text-[#1C1917] outline-none placeholder:text-[#A8A29E] sm:text-base [&::-webkit-search-cancel-button]:hidden"
               />
@@ -190,7 +204,7 @@ export function FacultyDirectory({ faculty }: FacultyDirectoryProps) {
                     inputRef.current?.focus();
                   }}
                   aria-label="Clear search"
-                  className="inline-flex items-center gap-1 rounded-full bg-[#FCECE8] px-2.5 py-1 text-xs font-semibold text-[#A6361F] hover:bg-[#F9DDD5] transition-colors cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#FCECE8] px-2.5 py-1 text-xs font-semibold text-[#A6361F] transition-colors hover:bg-[#F9DDD5]"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Clear</span>
@@ -226,7 +240,7 @@ export function FacultyDirectory({ faculty }: FacultyDirectoryProps) {
                     handleQueryChange(suggestedName);
                     inputRef.current?.focus();
                   }}
-                  className="font-semibold italic text-[#C84B31] underline decoration-[#C84B31]/50 underline-offset-2 hover:text-[#A6361F] cursor-pointer"
+                  className="cursor-pointer font-semibold italic text-[#C84B31] underline decoration-[#C84B31]/50 underline-offset-2 hover:text-[#A6361F]"
                 >
                   {suggestedName}
                 </button>
@@ -251,7 +265,7 @@ export function FacultyDirectory({ faculty }: FacultyDirectoryProps) {
                 handleQueryChange("");
                 inputRef.current?.focus();
               }}
-              className="mt-4 rounded-full bg-[#C84B31] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A6361F] transition-colors cursor-pointer"
+              className="mt-4 cursor-pointer rounded-full bg-[#C84B31] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#A6361F]"
             >
               Reset search
             </button>

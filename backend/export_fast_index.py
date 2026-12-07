@@ -55,6 +55,7 @@ def export_all() -> tuple[int, Path, Path]:
 
         by_slug[r["slug"]] = {
             **summary,
+            "fullPhotoUrl": r["remote_photo_url"] or r["photo_url"] or "",
             "email": r["email"] or "",
             "table": table,
             "about": r["about"] or "",

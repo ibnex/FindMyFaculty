@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { getInitials } from "@/lib/format";
 
 interface FacultyAvatarProps {
@@ -18,22 +18,28 @@ export function FacultyAvatar({
   roundedClass = "rounded-full",
   priority = false,
 }: FacultyAvatarProps) {
-  const imgRef = useRef<HTMLImageElement>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState<{
+    src: string;
+    status: "loading" | "loaded" | "error";
+  }>({ src, status: "loading" });
 
-  // Immediately mark loaded if already in browser cache (prevents shimmer flash)
-  useEffect(() => {
-    setFailed(false);
-    const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth > 0) {
-      setLoaded(true);
-    } else {
-      setLoaded(false);
-    }
-  }, [src]);
+  // Derive current status without setState inside an effect
+  const status = state.src === src ? state.status : "loading";
 
-  if (failed || !src) {
+  const handleImgRef = useCallback(
+    (node: HTMLImageElement | null) => {
+      if (node && node.complete && node.naturalWidth > 0) {
+        setState((prev) =>
+          prev.src === src && prev.status === "loaded"
+            ? prev
+            : { src, status: "loaded" }
+        );
+      }
+    },
+    [src]
+  );
+
+  if (status === "error" || !src) {
     return (
       <div
         className={`${sizeClass} ${roundedClass} flex shrink-0 items-center justify-center bg-[#FCECE8] font-editorial font-bold text-[#A6361F] ring-2 ring-[#EFE8DE]`}
@@ -47,7 +53,7 @@ export function FacultyAvatar({
     <div
       className={`${sizeClass} ${roundedClass} relative shrink-0 overflow-hidden bg-[#EFE8DE] ring-2 ring-[#EFE8DE]`}
     >
-      {!loaded && (
+      {status !== "loaded" && (
         <div
           aria-hidden="true"
           className={`skeleton-warm absolute inset-0 ${roundedClass}`}
@@ -55,18 +61,18 @@ export function FacultyAvatar({
       )}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        ref={imgRef}
+        ref={handleImgRef}
         src={src}
         alt={name}
-        width={160}
-        height={160}
+        width={220}
+        height={220}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
         fetchPriority={priority ? "high" : "auto"}
-        onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
+        onLoad={() => setState({ src, status: "loaded" })}
+        onError={() => setState({ src, status: "error" })}
         className={`h-full w-full object-cover object-top transition-opacity duration-150 ${
-          loaded ? "opacity-100" : "opacity-0"
+          status === "loaded" ? "opacity-100" : "opacity-0"
         }`}
       />
     </div>

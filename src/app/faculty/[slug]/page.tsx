@@ -10,6 +10,7 @@ import {
 import { formatOrdinalFloor } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import { FacultyAvatar } from "@/components/faculty/FacultyAvatar";
+import { FacultyPhotoViewer } from "@/components/faculty/FacultyPhotoViewer";
 import { CabinLocationBox } from "@/components/faculty/CabinLocationBox";
 import { ProfileAccordion } from "@/components/faculty/ProfileAccordion";
 
@@ -100,12 +101,11 @@ export default async function FacultyProfilePage({ params }: FacultyPageProps) {
       {/* Top Editorial Profile Banner: Identity (with Email) + Option 5 Cabin Location Box */}
       <section className="paper-card grid grid-cols-1 gap-5 rounded-3xl p-4 sm:p-6 lg:grid-cols-12 lg:items-center lg:gap-6">
         <div className="flex items-start gap-4 lg:col-span-7 lg:items-center lg:gap-5">
-          <FacultyAvatar
-            src={faculty.photoUrl}
+          <FacultyPhotoViewer
+            thumbSrc={faculty.photoUrl}
+            fullSrc={faculty.fullPhotoUrl}
             name={faculty.name}
-            sizeClass="h-18 w-18 sm:h-28 sm:w-28"
-            roundedClass="rounded-2xl"
-            priority
+            designation={faculty.designation}
           />
           <div className="min-w-0 flex-1">
             <span className="inline-block rounded-full bg-[#FCECE8] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A6361F]">
